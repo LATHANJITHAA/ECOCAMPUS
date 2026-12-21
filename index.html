@@ -1,0 +1,1521 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoCampus 2.0 | Sustainability Tracker</title>
+
+<!-- Chart.js for dashboard analytics -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+    --green: #237a43;
+    --dark: #164d30;
+    --light: #f2f7f3;
+    --white: #ffffff;
+    --text: #25352b;
+    --muted: #718078;
+    --border: #e0e9e2;
+    --shadow: 0 4px 16px rgba(0,0,0,.06);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--light);
+    color: var(--text);
+}
+
+header {
+    background: linear-gradient(120deg, #164d30, #319454);
+    color: white;
+    padding: 28px 5%;
+}
+
+.header-content {
+    max-width: 1250px;
+    margin: auto;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 29px;
+}
+
+header p {
+    margin-bottom: 0;
+    color: #e0f3e5;
+}
+
+nav {
+    background: white;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px;
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+nav button {
+    border: none;
+    background: transparent;
+    color: var(--text);
+    padding: 11px 17px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+nav button.active,
+nav button:hover {
+    background: var(--green);
+    color: white;
+}
+
+.container {
+    max-width: 1250px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.section {
+    margin-bottom: 35px;
+    scroll-margin-top: 90px;
+}
+
+.section h2 {
+    margin-bottom: 6px;
+}
+
+.subtitle {
+    color: var(--muted);
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+}
+
+.stat-card {
+    border-left: 5px solid var(--green);
+}
+
+.stat-card h3 {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0;
+}
+
+.stat-card .number {
+    font-size: 29px;
+    font-weight: 700;
+    margin: 13px 0 0;
+}
+
+.stat-card .icon {
+    font-size: 25px;
+}
+
+.form-card {
+    max-width: 750px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 17px;
+}
+
+.form-group {
+    margin-bottom: 17px;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccd9ce;
+    border-radius: 6px;
+    background: white;
+    font-size: 14px;
+    color: var(--text);
+}
+
+input:focus, select:focus {
+    outline: 2px solid #b8dfc2;
+    border-color: var(--green);
+}
+
+.btn {
+    border: none;
+    background: var(--green);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn:hover {
+    background: var(--dark);
+}
+
+.btn-secondary {
+    background: #64756a;
+}
+
+.btn-danger {
+    background: #c0392b;
+    padding: 8px 12px;
+    font-size: 12px;
+}
+
+.btn-edit {
+    background: #2879a8;
+    padding: 8px 12px;
+    font-size: 12px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.message {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 6px;
+    display: none;
+}
+
+.success {
+    display: block;
+    background: #e2f4e6;
+    color: #1b7138;
+}
+
+.error {
+    display: block;
+    background: #ffe8e5;
+    color: #a12d21;
+}
+
+.chart-card {
+    min-height: 340px;
+}
+
+.chart-container {
+    position: relative;
+    height: 280px;
+}
+
+.table-card {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+}
+
+th, td {
+    padding: 13px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+th {
+    background: #edf5ef;
+    color: var(--dark);
+}
+
+tr:hover td {
+    background: #f8fbf8;
+}
+
+.filter-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: end;
+    margin-bottom: 20px;
+}
+
+.filter-row .form-group {
+    min-width: 180px;
+    margin: 0;
+}
+
+.empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 25px;
+}
+
+.building-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+}
+
+.building-item {
+    padding: 18px;
+    background: #f8fbf8;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.building-item h3 {
+    margin-top: 0;
+    color: var(--green);
+}
+
+.building-item p {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 8px 0;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    background: var(--dark);
+    color: white;
+    margin-top: 45px;
+    font-size: 13px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+@media(max-width:600px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    header h1 {
+        font-size: 23px;
+    }
+
+    .container {
+        padding: 0 13px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-content">
+        <h1>🌱 EcoCampus 2.0</h1>
+        <p>Smart Campus Sustainability Monitoring System</p>
+    </div>
+</header>
+
+<nav>
+    <button class="active" data-target="dashboard">Dashboard</button>
+    <button data-target="entry">Resource Entry</button>
+    <button data-target="comparison">Building Comparison</button>
+    <button data-target="reports">CSV Reports</button>
+    <button data-target="history">Records History</button>
+</nav>
+
+<main class="container">
+
+<!-- 1. ADVANCED DASHBOARD -->
+<section class="section" id="dashboard">
+
+    <h2>📊 Campus Dashboard</h2>
+    <p class="subtitle">Overall campus resource consumption overview</p>
+
+    <div class="grid">
+
+        <div class="card stat-card">
+            <div class="icon">⚡</div>
+            <h3>Total Energy Used</h3>
+            <p class="number" id="totalEnergy">0.00 kWh</p>
+        </div>
+
+        <div class="card stat-card">
+            <div class="icon">💧</div>
+            <h3>Total Water Used</h3>
+            <p class="number" id="totalWater">0.00 L</p>
+        </div>
+
+        <div class="card stat-card">
+            <div class="icon">♻️</div>
+            <h3>Total Waste Generated</h3>
+            <p class="number" id="totalWaste">0.00 kg</p>
+        </div>
+
+        <div class="card stat-card">
+            <div class="icon">🏢</div>
+            <h3>Buildings Monitored</h3>
+            <p class="number" id="totalBuildings">0</p>
+        </div>
+
+        <div class="card stat-card">
+            <div class="icon">📝</div>
+            <h3>Total Records</h3>
+            <p class="number" id="totalRecords">0</p>
+        </div>
+
+    </div>
+
+    <br>
+
+    <div class="card">
+        <h3>🏢 Building-wise Resource Summary</h3>
+        <p class="subtitle">Consumption recorded for each building</p>
+
+        <div class="building-summary" id="buildingSummary">
+            <p class="empty">No building records available yet.</p>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- 2. RESOURCE DATA ENTRY -->
+<section class="section" id="entry">
+
+    <h2>📝 Resource Data Entry</h2>
+    <p class="subtitle">Enter daily consumption details for campus buildings</p>
+
+    <div class="card form-card">
+
+        <form id="trackerForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="buildingName">Building Name</label>
+                    <input type="text" id="buildingName"
+                    list="buildingOptions"
+                    placeholder="e.g. Central Library"
+                    maxlength="80" required>
+
+                    <datalist id="buildingOptions">
+                        <option value="Library">
+                        <option value="Laboratory">
+                        <option value="Classroom">
+                        <option value="Canteen">
+                        <option value="Administrative Block">
+                    </datalist>
+                </div>
+
+                <div class="form-group">
+                    <label for="recordDate">Date</label>
+                    <input type="date" id="recordDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="energy">Energy Consumption (kWh)</label>
+                    <input type="number" id="energy"
+                    min="0" max="100000000" step="0.01"
+                    placeholder="0.00" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="water">Water Consumption (Liters)</label>
+                    <input type="number" id="water"
+                    min="0" max="100000000" step="0.01"
+                    placeholder="0.00" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="waste">Waste Generated (kg)</label>
+                    <input type="number" id="waste"
+                    min="0" max="100000000" step="0.01"
+                    placeholder="0.00" required>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn" id="submitBtn">
+                    Save Resource Data
+                </button>
+
+                <button type="button" class="btn btn-secondary hidden"
+                id="cancelEdit">
+                    Cancel Edit
+                </button>
+            </div>
+
+            <div id="statusMessage" class="message" role="status"
+            aria-live="polite"></div>
+
+        </form>
+    </div>
+</section>
+
+
+<!-- 3. BUILDING-WISE COMPARISON -->
+<section class="section" id="comparison">
+
+    <h2>📈 Building-wise Comparison</h2>
+    <p class="subtitle">Compare resource consumption across campus buildings</p>
+
+    <div class="card">
+
+        <div class="filter-row">
+            <div class="form-group">
+                <label for="metricSelect">Select Resource</label>
+                <select id="metricSelect">
+                    <option value="energy">Energy (kWh)</option>
+                    <option value="water">Water (Liters)</option>
+                    <option value="waste">Waste (kg)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="buildingChart"></canvas>
+        </div>
+
+        <p class="subtitle" id="comparisonInfo">
+            Building-wise consumption comparison
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- 4. MONTHLY CSV REPORTS -->
+<section class="section" id="reports">
+
+    <h2>📥 Monthly Sustainability Reports</h2>
+    <p class="subtitle">Generate and download monthly resource consumption reports</p>
+
+    <div class="card">
+
+        <div class="filter-row">
+
+            <div class="form-group">
+                <label for="reportMonth">Select Report Month</label>
+                <input type="month" id="reportMonth">
+            </div>
+
+            <button type="button" class="btn" id="downloadBtn">
+                Download CSV Report
+            </button>
+
+        </div>
+
+        <div class="grid">
+            <div class="card stat-card">
+                <h3>Report Energy</h3>
+                <p class="number" id="reportEnergy">0.00 kWh</p>
+            </div>
+
+            <div class="card stat-card">
+                <h3>Report Water</h3>
+                <p class="number" id="reportWater">0.00 L</p>
+            </div>
+
+            <div class="card stat-card">
+                <h3>Report Waste</h3>
+                <p class="number" id="reportWaste">0.00 kg</p>
+            </div>
+        </div>
+
+        <div id="reportMessage" class="message" role="status"
+        aria-live="polite"></div>
+
+    </div>
+
+</section>
+
+
+<!-- 5. RECORD HISTORY -->
+<section class="section" id="history">
+
+    <h2>📋 Consumption Records History</h2>
+    <p class="subtitle">View, edit and delete previously saved records</p>
+
+    <div class="card table-card">
+
+        <div class="filter-row">
+            <div class="form-group">
+                <label for="historySearch">Search Building</label>
+                <input type="search" id="historySearch"
+                placeholder="Search building name">
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Building</th>
+                    <th>Energy (kWh)</th>
+                    <th>Water (L)</th>
+                    <th>Waste (kg)</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="historyTable">
+                <tr>
+                    <td colspan="6" class="empty">Loading records...</td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+</section>
+
+</main>
+
+<footer>
+    🌱 EcoCampus 2.0 | Smart Campus Sustainability Tracker
+    <br><br>
+    Developed using HTML, CSS, JavaScript and IndexedDB
+</footer>
+
+
+<script>
+
+// ======================================
+// 1. INDEXEDDB DATABASE CONFIGURATION
+// ======================================
+
+const DB_NAME = "EcoCampusDatabase";
+const DB_VERSION = 1;
+const STORE_NAME = "resourceLogs";
+
+let db = null;
+let records = [];
+let buildingChart = null;
+let editingId = null;
+
+const form = document.getElementById("trackerForm");
+
+const today = new Date();
+const localDate = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0")
+].join("-");
+
+document.getElementById("recordDate").value = localDate;
+document.getElementById("recordDate").max = localDate;
+document.getElementById("reportMonth").value =
+    localDate.substring(0, 7);
+
+
+// Open database
+function openDatabase() {
+
+    return new Promise((resolve, reject) => {
+
+        if (!window.indexedDB) {
+            reject(new Error("IndexedDB is not supported in this browser."));
+            return;
+        }
+
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+        request.onupgradeneeded = function(event) {
+
+            const database = event.target.result;
+
+            if (!database.objectStoreNames.contains(STORE_NAME)) {
+
+                database.createObjectStore(STORE_NAME, {
+                    keyPath: "id",
+                    autoIncrement: true
+                });
+
+            }
+        };
+
+        request.onsuccess = function(event) {
+
+            db = event.target.result;
+
+            db.onversionchange = function() {
+                db.close();
+            };
+
+            resolve(db);
+        };
+
+        request.onerror = function() {
+            reject(request.error || new Error("Database could not be opened."));
+        };
+
+        request.onblocked = function() {
+            showMessage(
+                "statusMessage",
+                "Database upgrade is blocked. Close other EcoCampus tabs.",
+                "error"
+            );
+        };
+
+    });
+}
+
+
+// ======================================
+// 2. DATABASE OPERATIONS
+// ======================================
+
+function saveRecord(record) {
+
+    return new Promise((resolve, reject) => {
+
+        const transaction = db.transaction(STORE_NAME, "readwrite");
+        const store = transaction.objectStore(STORE_NAME);
+
+        const request = editingId !== null
+            ? store.put({ ...record, id: editingId })
+            : store.add(record);
+
+        let savedId = null;
+
+        request.onsuccess = function() {
+            savedId = request.result;
+        };
+
+        transaction.oncomplete = function() {
+            resolve(savedId);
+        };
+
+        transaction.onerror = function() {
+            reject(transaction.error || new Error("Could not save record."));
+        };
+
+        transaction.onabort = function() {
+            reject(transaction.error || new Error("Saving was cancelled."));
+        };
+
+    });
+}
+
+
+function getAllRecords() {
+
+    return new Promise((resolve, reject) => {
+
+        const transaction = db.transaction(STORE_NAME, "readonly");
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.getAll();
+
+        request.onsuccess = function() {
+            resolve(request.result);
+        };
+
+        request.onerror = function() {
+            reject(request.error);
+        };
+
+    });
+}
+
+
+function deleteRecord(id) {
+
+    return new Promise((resolve, reject) => {
+
+        const transaction = db.transaction(STORE_NAME, "readwrite");
+        const store = transaction.objectStore(STORE_NAME);
+
+        store.delete(id);
+
+        transaction.oncomplete = () => resolve();
+
+        transaction.onerror = () => reject(
+            transaction.error || new Error("Could not delete record.")
+        );
+
+        transaction.onabort = () => reject(
+            transaction.error || new Error("Deletion was cancelled.")
+        );
+
+    });
+}
+
+
+// ======================================
+// 3. LOAD AND REFRESH DATA
+// ======================================
+
+async function refreshData() {
+
+    try {
+
+        records = await getAllRecords();
+
+        updateDashboard();
+        updateComparison();
+        updateReports();
+        updateHistory();
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(
+            "statusMessage",
+            "Unable to load stored records.",
+            "error"
+        );
+
+    }
+}
+
+
+// ======================================
+// 4. RESOURCE DATA ENTRY
+// ======================================
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    if (!db) {
+        showMessage("statusMessage", "Database is unavailable.", "error");
+        return;
+    }
+
+    const buildingName = document.getElementById("buildingName")
+        .value.trim();
+
+    const date = document.getElementById("recordDate").value;
+
+    const energy = Number(document.getElementById("energy").value);
+    const water = Number(document.getElementById("water").value);
+    const waste = Number(document.getElementById("waste").value);
+
+    if (!buildingName || !date) {
+        showMessage("statusMessage", "Please fill all required fields.", "error");
+        return;
+    }
+
+    if (date > localDate) {
+        showMessage("statusMessage", "Future dates are not allowed.", "error");
+        return;
+    }
+
+    const values = [energy, water, waste];
+
+    if (values.some(value =>
+        !Number.isFinite(value) ||
+        value < 0 ||
+        value > 100000000
+    )) {
+        showMessage(
+            "statusMessage",
+            "Enter valid non-negative consumption values.",
+            "error"
+        );
+        return;
+    }
+
+    const record = {
+        buildingName,
+        date,
+        energy,
+        water,
+        waste
+    };
+
+    try {
+
+        await saveRecord(record);
+
+        const wasEditing = editingId !== null;
+
+        resetForm();
+
+        showMessage(
+            "statusMessage",
+            wasEditing
+                ? "Resource record updated successfully!"
+                : "Resource data saved successfully!",
+            "success"
+        );
+
+        await refreshData();
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(
+            "statusMessage",
+            "Unable to save data. Please try again.",
+            "error"
+        );
+
+    }
+
+});
+
+
+function resetForm() {
+
+    form.reset();
+
+    document.getElementById("recordDate").value = localDate;
+
+    editingId = null;
+
+    document.getElementById("submitBtn").textContent =
+        "Save Resource Data";
+
+    document.getElementById("cancelEdit").classList.add("hidden");
+
+}
+
+
+// ======================================
+// 5. ADVANCED DASHBOARD
+// ======================================
+
+function updateDashboard() {
+
+    let energy = 0;
+    let water = 0;
+    let waste = 0;
+
+    const buildings = new Map();
+
+    records.forEach(record => {
+
+        energy += record.energy;
+        water += record.water;
+        waste += record.waste;
+
+        const name = record.buildingName;
+
+        if (!buildings.has(name)) {
+            buildings.set(name, {
+                energy: 0,
+                water: 0,
+                waste: 0,
+                count: 0
+            });
+        }
+
+        const building = buildings.get(name);
+
+        building.energy += record.energy;
+        building.water += record.water;
+        building.waste += record.waste;
+        building.count++;
+
+    });
+
+    document.getElementById("totalEnergy").textContent =
+        energy.toFixed(2) + " kWh";
+
+    document.getElementById("totalWater").textContent =
+        water.toFixed(2) + " L";
+
+    document.getElementById("totalWaste").textContent =
+        waste.toFixed(2) + " kg";
+
+    document.getElementById("totalBuildings").textContent =
+        buildings.size;
+
+    document.getElementById("totalRecords").textContent =
+        records.length;
+
+    const summary = document.getElementById("buildingSummary");
+
+    summary.innerHTML = "";
+
+    if (buildings.size === 0) {
+
+        summary.innerHTML =
+            '<p class="empty">No building records available yet.</p>';
+
+        return;
+    }
+
+    buildings.forEach((data, name) => {
+
+        const item = document.createElement("div");
+        item.className = "building-item";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "🏢 " + name;
+
+        const energyText = document.createElement("p");
+        energyText.textContent =
+            "⚡ Energy: " + data.energy.toFixed(2) + " kWh";
+
+        const waterText = document.createElement("p");
+        waterText.textContent =
+            "💧 Water: " + data.water.toFixed(2) + " L";
+
+        const wasteText = document.createElement("p");
+        wasteText.textContent =
+            "♻️ Waste: " + data.waste.toFixed(2) + " kg";
+
+        const countText = document.createElement("p");
+        countText.textContent =
+            "Records: " + data.count;
+
+        item.append(
+            heading,
+            energyText,
+            waterText,
+            wasteText,
+            countText
+        );
+
+        summary.appendChild(item);
+
+    });
+
+}
+
+
+// ======================================
+// 6. BUILDING-WISE COMPARISON
+// ======================================
+
+function updateComparison() {
+
+    const metric = document.getElementById("metricSelect").value;
+
+    const units = {
+        energy: "kWh",
+        water: "Liters",
+        waste: "kg"
+    };
+
+    const totals = new Map();
+
+    records.forEach(record => {
+
+        const name = record.buildingName;
+
+        totals.set(
+            name,
+            (totals.get(name) || 0) + record[metric]
+        );
+
+    });
+
+    const labels = [...totals.keys()];
+    const values = [...totals.values()];
+
+    document.getElementById("comparisonInfo").textContent =
+        "Comparing total " + units[metric] +
+        " consumption across " + labels.length + " buildings.";
+
+    const canvas = document.getElementById("buildingChart");
+
+    if (buildingChart) {
+        buildingChart.destroy();
+        buildingChart = null;
+    }
+
+    buildingChart = new Chart(canvas, {
+
+        type: "bar",
+
+        data: {
+            labels: labels,
+
+            datasets: [{
+                label: "Consumption (" + units[metric] + ")",
+                data: values,
+                backgroundColor: [
+                    "#237a43",
+                    "#4d9c68",
+                    "#77b98a",
+                    "#a2cfae",
+                    "#c1dfc7",
+                    "#3f8460"
+                ],
+                borderRadius: 6
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: units[metric]
+                    }
+                },
+
+                x: {
+                    title: {
+                        display: true,
+                        text: "Campus Buildings"
+                    }
+                }
+            },
+
+            plugins: {
+                legend: {
+                    display: true
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.parsed.y.toFixed(2) +
+                                " " + units[metric];
+                        }
+                    }
+                }
+            }
+        }
+
+    });
+
+}
+
+
+document.getElementById("metricSelect")
+    .addEventListener("change", updateComparison);
+
+
+// ======================================
+// 7. MONTHLY REPORT CALCULATION
+// ======================================
+
+function getMonthlyRecords() {
+
+    const month = document.getElementById("reportMonth").value;
+
+    if (!month) return [];
+
+    return records.filter(record =>
+        record.date.startsWith(month)
+    );
+
+}
+
+
+function updateReports() {
+
+    const monthly = getMonthlyRecords();
+
+    let energy = 0;
+    let water = 0;
+    let waste = 0;
+
+    monthly.forEach(record => {
+
+        energy += record.energy;
+        water += record.water;
+        waste += record.waste;
+
+    });
+
+    document.getElementById("reportEnergy").textContent =
+        energy.toFixed(2) + " kWh";
+
+    document.getElementById("reportWater").textContent =
+        water.toFixed(2) + " L";
+
+    document.getElementById("reportWaste").textContent =
+        waste.toFixed(2) + " kg";
+
+}
+
+
+document.getElementById("reportMonth")
+    .addEventListener("change", updateReports);
+
+
+// ======================================
+// 8. CSV REPORT DOWNLOAD
+// ======================================
+
+document.getElementById("downloadBtn")
+    .addEventListener("click", function() {
+
+        const month = document.getElementById("reportMonth").value;
+
+        if (!month) {
+            showMessage(
+                "reportMessage",
+                "Please select a month first.",
+                "error"
+            );
+            return;
+        }
+
+        const monthly = getMonthlyRecords();
+
+        if (monthly.length === 0) {
+
+            showMessage(
+                "reportMessage",
+                "No records available for the selected month.",
+                "error"
+            );
+
+            return;
+        }
+
+        const header = [
+            "Date",
+            "Building Name",
+            "Energy (kWh)",
+            "Water (Liters)",
+            "Waste (kg)"
+        ];
+
+        const rows = monthly.map(record => [
+            record.date,
+            record.buildingName,
+            record.energy.toFixed(2),
+            record.water.toFixed(2),
+            record.waste.toFixed(2)
+        ]);
+
+        const totals = monthly.reduce((sum, record) => {
+            sum.energy += record.energy;
+            sum.water += record.water;
+            sum.waste += record.waste;
+            return sum;
+        }, { energy: 0, water: 0, waste: 0 });
+
+        rows.push([
+            "",
+            "MONTHLY TOTAL",
+            totals.energy.toFixed(2),
+            totals.water.toFixed(2),
+            totals.waste.toFixed(2)
+        ]);
+
+        function escapeCSV(value) {
+
+            const text = String(value);
+
+            return '"' + text.replace(/"/g, '""') + '"';
+
+        }
+
+        const csvContent = [
+            header,
+            ...rows
+        ].map(row => row.map(escapeCSV).join(","))
+         .join("\r\n");
+
+        // UTF-8 BOM helps spreadsheet applications read the CSV.
+        const blob = new Blob(
+            ["\uFEFF" + csvContent],
+            { type: "text/csv;charset=utf-8;" }
+        );
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "EcoCampus_Report_" + month + ".csv";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        showMessage(
+            "reportMessage",
+            "Monthly CSV report downloaded successfully!",
+            "success"
+        );
+
+    });
+
+
+// ======================================
+// 9. RECORD HISTORY
+// ======================================
+
+function updateHistory() {
+
+    const table = document.getElementById("historyTable");
+
+    const search = document.getElementById("historySearch")
+        .value.trim().toLowerCase();
+
+    const filtered = records
+        .filter(record =>
+            record.buildingName.toLowerCase().includes(search)
+        )
+        .sort((a, b) =>
+            b.date.localeCompare(a.date) || b.id - a.id
+        );
+
+    table.innerHTML = "";
+
+    if (filtered.length === 0) {
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 6;
+        cell.className = "empty";
+        cell.textContent = "No matching records found.";
+
+        row.appendChild(cell);
+        table.appendChild(row);
+
+        return;
+    }
+
+    filtered.forEach(record => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            record.date,
+            record.buildingName,
+            record.energy.toFixed(2),
+            record.water.toFixed(2),
+            record.waste.toFixed(2)
+        ];
+
+        values.forEach(value => {
+
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+
+        });
+
+        const actions = document.createElement("td");
+
+        const editButton = document.createElement("button");
+        editButton.className = "btn btn-edit";
+        editButton.textContent = "Edit";
+
+        editButton.addEventListener("click", () => {
+            editRecord(record.id);
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "btn btn-danger";
+        deleteButton.textContent = "Delete";
+        deleteButton.style.marginLeft = "6px";
+
+        deleteButton.addEventListener("click", () => {
+            removeRecord(record.id);
+        });
+
+        actions.append(editButton, deleteButton);
+        row.appendChild(actions);
+
+        table.appendChild(row);
+
+    });
+
+}
+
+
+document.getElementById("historySearch")
+    .addEventListener("input", updateHistory);
+
+
+// ======================================
+// 10. EDIT RECORD
+// ======================================
+
+function editRecord(id) {
+
+    const record = records.find(item => item.id === id);
+
+    if (!record) return;
+
+    editingId = id;
+
+    document.getElementById("buildingName").value =
+        record.buildingName;
+
+    document.getElementById("recordDate").value =
+        record.date;
+
+    document.getElementById("energy").value =
+        record.energy;
+
+    document.getElementById("water").value =
+        record.water;
+
+    document.getElementById("waste").value =
+        record.waste;
+
+    document.getElementById("submitBtn").textContent =
+        "Update Resource Data";
+
+    document.getElementById("cancelEdit")
+        .classList.remove("hidden");
+
+    document.getElementById("entry")
+        .scrollIntoView({ behavior: "smooth" });
+
+}
+
+
+document.getElementById("cancelEdit")
+    .addEventListener("click", resetForm);
+
+
+// ======================================
+// 11. DELETE RECORD
+// ======================================
+
+async function removeRecord(id) {
+
+    const confirmed = confirm(
+        "Are you sure you want to delete this resource record?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+
+        await deleteRecord(id);
+
+        if (editingId === id) {
+            resetForm();
+        }
+
+        await refreshData();
+
+        showMessage(
+            "statusMessage",
+            "Record deleted successfully.",
+            "success"
+        );
+
+    } catch (error) {
+
+        console.error(error);
+
+        showMessage(
+            "statusMessage",
+            "Unable to delete this record.",
+            "error"
+        );
+
+    }
+
+}
+
+
+// ======================================
+// 12. NAVIGATION
+// ======================================
+
+document.querySelectorAll("nav button").forEach(button => {
+
+    button.addEventListener("click", function() {
+
+        document.querySelectorAll("nav button")
+            .forEach(btn => btn.classList.remove("active"));
+
+        this.classList.add("active");
+
+        const target = document.getElementById(this.dataset.target);
+
+        target.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+    });
+
+});
+
+
+// ======================================
+// 13. MESSAGE DISPLAY
+// ======================================
+
+function showMessage(id, message, type) {
+
+    const box = document.getElementById(id);
+
+    box.textContent = message;
+    box.className = "message " + type;
+
+}
+
+
+// ======================================
+// 14. APPLICATION INITIALIZATION
+// ======================================
+
+async function initializeApp() {
+
+    try {
+
+        await openDatabase();
+
+        await refreshData();
+
+        console.log("EcoCampus 2.0 database connected successfully.");
+
+    } catch (error) {
+
+        console.error("Database error:", error);
+
+        showMessage(
+            "statusMessage",
+            "Database connection failed. Please use a modern browser and check browser storage settings.",
+            "error"
+        );
+
+    }
+
+}
+
+initializeApp();
+
+</script>
+
+</body>
+</html>
